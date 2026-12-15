@@ -121,6 +121,20 @@ export async function POST(request: NextRequest) {
       model
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+    const generationConfig: Record<string, unknown> = {
+      temperature: 0.2,
+      maxOutputTokens: 16384,
+      response_mime_type: "application/json",
+      response_schema: ENEM_RESPONSE_SCHEMA,
+    };
+
+    // Modelos 2.5 executam raciocínio interno por padrão, o que aumenta bastante a latência.
+    if (/gemini-2\.5-pro/i.test(model)) {
+      generationConfig.thinkingConfig = { thinkingBudget: 1024 };
+    } else if (/gemini-2\.5/i.test(model)) {
+      generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
     const geminiResponse = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -136,11 +150,7 @@ export async function POST(request: NextRequest) {
             parts,
           },
         ],
-        generationConfig: {
-          temperature: 0.2,
-          response_mime_type: "application/json",
-          response_schema: ENEM_RESPONSE_SCHEMA,
-        },
+        generationConfig,
       }),
     });
 
@@ -153,7 +163,19 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await geminiResponse.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const candidate = data?.candidates?.[0];
+    const finishReason = candidate?.finishReason;
+    const rawText = candidate?.content?.parts?.[0]?.text;
+
+    if (finishReason === "MAX_TOKENS") {
+      return NextResponse.json(
+        {
+          error:
+            "A resposta da IA atingiu o limite de tamanho antes de concluir a análise. Tente novamente ou selecione outro modelo nas Configurações de API.",
+        },
+        { status: 502 }
+      );
+    }
 
     if (!rawText) {
       return NextResponse.json(
@@ -165,7 +187,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const parsed = JSON.parse(rawText) as EssayAnalysisResult;
+    let parsed: EssayAnalysisResult;
+    try {
+      parsed = JSON.parse(rawText) as EssayAnalysisResult;
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            "A IA retornou um JSON inválido ou incompleto. Tente novamente ou troque o modelo nas Configurações de API.",
+        },
+        { status: 502 }
+      );
+    }
     parsed.modoAvaliacao = modoAvaliacao;
 
     // Garante consistência matemática da nota final somando C1..C5

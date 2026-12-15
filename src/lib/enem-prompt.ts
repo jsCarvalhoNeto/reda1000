@@ -21,6 +21,7 @@ REGRAS DE ANÁLISE E OCR:
    - "conectivo": operadores argumentativos inter e intraparágrafos
    - "repertorio": citações, fatos históricos, leis ou conceitos
    - "intervencao": agente, ação, meio, detalhamento e efeito na conclusão.
+7. Objetividade: Seja técnico, direto e conciso nos campos de análise, melhoria e justificativa (1 a 3 frases objetivas por campo), evitando repetições longas para manter a resposta ágil e dentro do limite de tamanho.
 
 Responda exclusivamente em Português do Brasil e retorne apenas o JSON válido seguindo o schema.`;
 

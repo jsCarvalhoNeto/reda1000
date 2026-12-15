@@ -1,3 +1,5 @@
+import { EvaluationMode } from "@/types/essay";
+
 export const ENEM_SYSTEM_PROMPT = `Você é um corretor sênior especialista na banca do ENEM (INEP), com domínio absoluto das 5 Competências da Matriz de Referência, análise estrutural de texto dissertativo-argumentativo, repertório sociocultural legitimado e gramática normativa da Língua Portuguesa.
 
 Sua missão é analisar a redação enviada pelo usuário (em imagem ou PDF, manuscrita ou digitada) e produzir uma avaliação crítica, pedagógica e altamente detalhada em formato JSON estrito.
@@ -8,11 +10,12 @@ REGRAS DE ANÁLISE E OCR:
 3. Competências (C1 a C5): Cada competência vale de 0 a 200 pontos, obrigatoriamente em múltiplos de 40 (0, 40, 80, 120, 160, 200). A notaFinal é a soma exata das 5 competências.
    - Regra C1 (Norma Culta): Até 2 desvios gramaticais leves não impedem a nota 200 (registre isso em notaMatrizGramatical).
    - Regra C5 (Proposta de Intervenção): Avalie os 5 elementos (Agente, Ação, Meio/Modo, Efeito/Finalidade e Detalhamento). Cada elemento completo vale 40 pontos.
-4. Análise Estrutural:
-   - Introdução: avalie Contexto (se deve mudar ou não + sugestão alternativa), Tema/Problema (liste as palavras-chave encontradas), Tese (explicite Eixo 1, Eixo 2 e a linha de raciocínio, ex: "Adição de Causas" ou "Causa e Efeito") e Progressão/Conexão.
-   - D1 e D2: avalie Tópico-frasal (atenção para afunilamento argumentativo), Repertório (se está relacionado e se convence + melhoria + "Sugestão Criativa/Ousada" citando pensadores, obras ou conceitos sociológicos/filosóficos pertinentes) e Conclusão do parágrafo.
-   - Conclusão: avalie Tópico-frasal, os 5 Elementos da Intervenção (PRESENTE, PARCIAL ou AUSENTE) e o Fechamento (se retomou o gancho da introdução).
-5. Análise Gramatical Linha a Linha: Liste os desvios reais encontrados com localização (ex: "§1 - L. 3"), tipoErro, trechoOriginal (trecho exato que aparece na transcrição), explicacaoPedagogica e correcaoSugerida.
+4. Análise Estrutural Minuciosa:
+   - Introdução: avalie Contexto (se prepara o leitor, se deve mudar ou não + sugestão alternativa criativa), Tema/Problema (liste as palavras-chave encontradas), Tese (explicite Eixo 1, Eixo 2 e a linha de raciocínio, ex: "Adição de Causas", "Causa e Efeito" ou "Oposição") e Progressão/Conexão (progressão entre frases, conectivos usados, conectivosSugeridos que deveriam ser usados e melhoria sintática).
+   - D1 e D2: avalie Tópico-frasal (se estabelece claramente a causa do tema/problema e se é um argumento razoável), Repertório (se está relacionado e se convence + melhoria + "Sugestão Criativa/Ousada" citando pensadores, obras ou conceitos sociológicos/filosóficos pertinentes) e Conclusão do parágrafo (se o conectivoInicial conecta apropriadamente com o parágrafo anterior, se o fechamento confirma a ideia principal e melhoriasFrasais específicas do parágrafo).
+   - Conclusão: avalie Tópico-frasal (se sintetiza D1 e D2 com relação lógica, se deveReformular e sugestaoReformulacao), os 5 Elementos da Intervenção (PRESENTE, PARCIAL ou AUSENTE), a coerenciaIntervencao (se a ordem das ações é coerente, se o meio torna a intervenção possível/realista e se o efeito convence de que o problema será resolvido) e o Fechamento (se retomou o gancho da introdução de forma criativa).
+   - Visão Macro (planejamentoGlobal): avalie se há progressão lógica entre os parágrafos, se o texto convence o leitor, se a tese é logicamente coerente e se as provas/citações foram bem selecionadas e organizadas.
+5. Análise Gramatical Linha a Linha: Liste os desvios reais encontrados com localização (ex: "§1 - L. 3"), tipoErro, trechoOriginal (trecho exato que aparece na transcrição), explicacaoPedagogica (explique por qual motivo o aluno errou), comoEvitar (regra prática ou dica objetiva para não repetir o erro) e correcaoSugerida.
 6. Destaques Interativos: Gere uma lista de trechos exatos presentes na transcrição para serem grifados na interface:
    - "gramatica": trechos com desvios gramaticais
    - "conectivo": operadores argumentativos inter e intraparágrafos
@@ -20,6 +23,18 @@ REGRAS DE ANÁLISE E OCR:
    - "intervencao": agente, ação, meio, detalhamento e efeito na conclusão.
 
 Responda exclusivamente em Português do Brasil e retorne apenas o JSON válido seguindo o schema.`;
+
+export function buildSystemPrompt(mode: EvaluationMode = "nota_enem"): string {
+  if (mode === "qualidade_textual") {
+    return `${ENEM_SYSTEM_PROMPT}
+
+MODO QUALIDADE TEXTUAL PURA (SEM NOTA):
+- O objetivo desta avaliação é EXCLUSIVAMENTE o diagnóstico pedagógico e o aprimoramento da qualidade textual, SEM atribuição de nota.
+- Defina "notaFinal" como 0 e "nota" de cada competência (C1 a C5) como 0.
+- No campo "justificativa" de cada competência, forneça apenas feedback qualitativo e orientações de melhoria, sem mencionar pontuação numérica.`;
+  }
+  return ENEM_SYSTEM_PROMPT;
+}
 
 export const ENEM_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -79,9 +94,16 @@ export const ENEM_RESPONSE_SCHEMA = {
             progressaoOk: { type: "BOOLEAN" },
             conectivosOk: { type: "BOOLEAN" },
             conectivosUsados: { type: "ARRAY", items: { type: "STRING" } },
+            conectivosSugeridos: { type: "ARRAY", items: { type: "STRING" } },
             melhoriaSintatica: { type: "STRING" },
           },
-          required: ["progressaoOk", "conectivosOk", "conectivosUsados", "melhoriaSintatica"],
+          required: [
+            "progressaoOk",
+            "conectivosOk",
+            "conectivosUsados",
+            "conectivosSugeridos",
+            "melhoriaSintatica",
+          ],
         },
       },
       required: ["contexto", "temaProblema", "tese", "progressaoConexao"],
@@ -97,9 +119,11 @@ export const ENEM_RESPONSE_SCHEMA = {
             type: "OBJECT",
             properties: {
               aprovado: { type: "BOOLEAN" },
+              estabeleceCausa: { type: "BOOLEAN" },
+              argumentoRazoavel: { type: "BOOLEAN" },
               analise: { type: "STRING" },
             },
-            required: ["aprovado", "analise"],
+            required: ["aprovado", "estabeleceCausa", "argumentoRazoavel", "analise"],
           },
           repertorio: {
             type: "OBJECT",
@@ -117,10 +141,18 @@ export const ENEM_RESPONSE_SCHEMA = {
             type: "OBJECT",
             properties: {
               conectivoInicial: { type: "STRING" },
+              conectivoInicialAdequado: { type: "BOOLEAN" },
               conectivoFechamento: { type: "STRING" },
               analise: { type: "STRING" },
+              melhoriasFrasais: { type: "STRING" },
             },
-            required: ["conectivoInicial", "conectivoFechamento", "analise"],
+            required: [
+              "conectivoInicial",
+              "conectivoInicialAdequado",
+              "conectivoFechamento",
+              "analise",
+              "melhoriasFrasais",
+            ],
           },
         },
         required: ["id", "paragrafo", "topicoFrasal", "repertorio", "conclusaoParagrafo"],
@@ -133,9 +165,11 @@ export const ENEM_RESPONSE_SCHEMA = {
           type: "OBJECT",
           properties: {
             aprovado: { type: "BOOLEAN" },
+            deveReformular: { type: "BOOLEAN" },
+            sugestaoReformulacao: { type: "STRING" },
             analise: { type: "STRING" },
           },
-          required: ["aprovado", "analise"],
+          required: ["aprovado", "deveReformular", "sugestaoReformulacao", "analise"],
         },
         elementosIntervencao: {
           type: "OBJECT",
@@ -188,6 +222,16 @@ export const ENEM_RESPONSE_SCHEMA = {
           },
           required: ["agente", "acao", "meioModo", "efeito", "detalhamento"],
         },
+        coerenciaIntervencao: {
+          type: "OBJECT",
+          properties: {
+            ordemAcoesCoerente: { type: "BOOLEAN" },
+            meioRealista: { type: "BOOLEAN" },
+            efeitoConvence: { type: "BOOLEAN" },
+            analise: { type: "STRING" },
+          },
+          required: ["ordemAcoesCoerente", "meioRealista", "efeitoConvence", "analise"],
+        },
         fechamento: {
           type: "OBJECT",
           properties: {
@@ -197,7 +241,7 @@ export const ENEM_RESPONSE_SCHEMA = {
           required: ["retomouIntroducao", "analise"],
         },
       },
-      required: ["topicoFrasal", "elementosIntervencao", "fechamento"],
+      required: ["topicoFrasal", "elementosIntervencao", "coerenciaIntervencao", "fechamento"],
     },
     avaliacaoGlobal: {
       type: "OBJECT",
@@ -206,8 +250,31 @@ export const ENEM_RESPONSE_SCHEMA = {
         oQueFalta: { type: "STRING" },
         notaMatrizGramatical: { type: "STRING" },
         resumoConselheiro: { type: "STRING" },
+        planejamentoGlobal: {
+          type: "OBJECT",
+          properties: {
+            progressaoEntreParagrafos: { type: "BOOLEAN" },
+            textoConvence: { type: "BOOLEAN" },
+            teseCoerente: { type: "BOOLEAN" },
+            provasOrganizadas: { type: "BOOLEAN" },
+            analise: { type: "STRING" },
+          },
+          required: [
+            "progressaoEntreParagrafos",
+            "textoConvence",
+            "teseCoerente",
+            "provasOrganizadas",
+            "analise",
+          ],
+        },
       },
-      required: ["elogioGeral", "oQueFalta", "notaMatrizGramatical", "resumoConselheiro"],
+      required: [
+        "elogioGeral",
+        "oQueFalta",
+        "notaMatrizGramatical",
+        "resumoConselheiro",
+        "planejamentoGlobal",
+      ],
     },
     desviosGramaticais: {
       type: "ARRAY",
@@ -221,6 +288,7 @@ export const ENEM_RESPONSE_SCHEMA = {
           tipoErro: { type: "STRING" },
           trechoOriginal: { type: "STRING" },
           explicacaoPedagogica: { type: "STRING" },
+          comoEvitar: { type: "STRING" },
           correcaoSugerida: { type: "STRING" },
         },
         required: [
@@ -231,6 +299,7 @@ export const ENEM_RESPONSE_SCHEMA = {
           "tipoErro",
           "trechoOriginal",
           "explicacaoPedagogica",
+          "comoEvitar",
           "correcaoSugerida",
         ],
       },

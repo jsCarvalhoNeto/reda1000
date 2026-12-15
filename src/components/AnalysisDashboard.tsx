@@ -96,6 +96,33 @@ export function AnalysisDashboard({
   ];
 
   const presentCount = interventionItems.filter((i) => i.data.status === "PRESENTE").length;
+  const isPedagogicalOnly = data.modoAvaliacao === "qualidade_textual";
+
+  const BooleanPill = ({
+    label,
+    value,
+    invertColors = false,
+  }: {
+    label: string;
+    value: boolean;
+    invertColors?: boolean;
+  }) => {
+    const good = invertColors ? !value : value;
+    return (
+      <span
+        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+          good ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"
+        }`}
+      >
+        {good ? (
+          <CheckCircle2 className="h-3 w-3" />
+        ) : (
+          <AlertTriangle className="h-3 w-3" />
+        )}
+        {label}: {value ? "Sim" : "Não"}
+      </span>
+    );
+  };
 
   return (
     <>
@@ -205,12 +232,21 @@ export function AnalysisDashboard({
 
             <div className="flex items-center gap-2.5 rounded-2xl bg-emerald-900 px-5 py-2.5 text-white shadow-sm">
               <Award className="h-6 w-6 text-emerald-300" />
-              <div>
-                <div className="text-2xl font-extrabold leading-none">{data.notaFinal}</div>
-                <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-200">
-                  Nota Final
+              {isPedagogicalOnly ? (
+                <div>
+                  <div className="text-sm font-extrabold leading-tight">Diagnóstico</div>
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-200">
+                    Sem Nota
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div>
+                  <div className="text-2xl font-extrabold leading-none">{data.notaFinal}</div>
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-200">
+                    Nota Final
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -284,16 +320,20 @@ export function AnalysisDashboard({
                             <span className="text-sm font-bold text-stone-900">
                               {comp.id} — {comp.nome}
                             </span>
-                            <span className="rounded-lg bg-emerald-900/10 px-2.5 py-1 text-xs font-extrabold text-emerald-900">
-                              {comp.nota} / 200
-                            </span>
+                            {!isPedagogicalOnly && (
+                              <span className="rounded-lg bg-emerald-900/10 px-2.5 py-1 text-xs font-extrabold text-emerald-900">
+                                {comp.nota} / 200
+                              </span>
+                            )}
                           </div>
-                          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200">
-                            <div
-                              className="h-full rounded-full bg-emerald-700 transition-all"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
+                          {!isPedagogicalOnly && (
+                            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200">
+                              <div
+                                className="h-full rounded-full bg-emerald-700 transition-all"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          )}
                           <p className="mt-2.5 text-xs leading-relaxed text-stone-600">
                             {comp.justificativa}
                           </p>
@@ -301,6 +341,36 @@ export function AnalysisDashboard({
                       );
                     })}
                   </div>
+
+                  {/* Planejamento Global do Texto */}
+                  {data.avaliacaoGlobal.planejamentoGlobal && (
+                    <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-5">
+                      <h3 className="text-sm font-bold text-stone-900">
+                        Visão Macro e Planejamento do Texto
+                      </h3>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <BooleanPill
+                          label="Progressão entre parágrafos"
+                          value={data.avaliacaoGlobal.planejamentoGlobal.progressaoEntreParagrafos}
+                        />
+                        <BooleanPill
+                          label="Texto convence"
+                          value={data.avaliacaoGlobal.planejamentoGlobal.textoConvence}
+                        />
+                        <BooleanPill
+                          label="Tese coerente"
+                          value={data.avaliacaoGlobal.planejamentoGlobal.teseCoerente}
+                        />
+                        <BooleanPill
+                          label="Provas organizadas"
+                          value={data.avaliacaoGlobal.planejamentoGlobal.provasOrganizadas}
+                        />
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-stone-700">
+                        {data.avaliacaoGlobal.planejamentoGlobal.analise}
+                      </p>
+                    </div>
+                  )}
 
                   {/* Avaliação Global e Conselheiro */}
                   <div className="rounded-2xl border border-emerald-900/15 bg-emerald-50/60 p-5">
@@ -328,9 +398,30 @@ export function AnalysisDashboard({
                 <div className="space-y-6">
                   {/* Introdução */}
                   <div className="rounded-xl border border-stone-200 p-5">
-                    <h3 className="text-sm font-bold uppercase tracking-wide text-emerald-900">
-                      1. Introdução
-                    </h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold uppercase tracking-wide text-emerald-900">
+                        1. Introdução
+                      </h3>
+                      <div className="flex flex-wrap gap-1.5">
+                        <BooleanPill
+                          label="Contexto adequado"
+                          value={data.introducao.contexto.aprovado}
+                        />
+                        <BooleanPill
+                          label="Mudar contexto"
+                          value={data.introducao.contexto.deveMudar}
+                          invertColors
+                        />
+                        <BooleanPill
+                          label="Tema claro"
+                          value={data.introducao.temaProblema.aprovado}
+                        />
+                        <BooleanPill
+                          label="Progressão"
+                          value={data.introducao.progressaoConexao.progressaoOk}
+                        />
+                      </div>
+                    </div>
                     <div className="mt-3 space-y-3 text-xs leading-relaxed text-stone-700">
                       <div>
                         <span className="font-bold text-stone-900">Contexto: </span>
@@ -344,12 +435,53 @@ export function AnalysisDashboard({
                         </div>
                       </div>
                       <div>
+                        <span className="font-bold text-stone-900">Tema / Problema: </span>
+                        {data.introducao.temaProblema.analise}
+                        {data.introducao.temaProblema.palavrasChave.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {data.introducao.temaProblema.palavrasChave.map((kw, idx) => (
+                              <span
+                                key={idx}
+                                className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-700"
+                              >
+                                {kw}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div>
                         <span className="font-bold text-stone-900">Tese ({data.introducao.tese.linhaRaciocinio}): </span>
                         Eixo 1: {data.introducao.tese.eixo1} • Eixo 2: {data.introducao.tese.eixo2}
                       </div>
                       <div>
-                        <span className="font-bold text-stone-900">Melhoria sintática: </span>
+                        <span className="font-bold text-stone-900">Progressão e Conectivos: </span>
                         {data.introducao.progressaoConexao.melhoriaSintatica}
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <span className="font-semibold text-stone-600">Usados:</span>
+                          {data.introducao.progressaoConexao.conectivosUsados.map((c, i) => (
+                            <span
+                              key={i}
+                              className="rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-900"
+                            >
+                              {c}
+                            </span>
+                          ))}
+                          {data.introducao.progressaoConexao.conectivosSugeridos &&
+                            data.introducao.progressaoConexao.conectivosSugeridos.length > 0 && (
+                              <>
+                                <span className="ml-1 font-semibold text-stone-600">Sugeridos:</span>
+                                {data.introducao.progressaoConexao.conectivosSugeridos.map((c, i) => (
+                                  <span
+                                    key={i}
+                                    className="rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-900"
+                                  >
+                                    {c}
+                                  </span>
+                                ))}
+                              </>
+                            )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -357,13 +489,41 @@ export function AnalysisDashboard({
                   {/* Desenvolvimentos */}
                   {data.desenvolvimentos.map((dev) => (
                     <div key={dev.id} className="rounded-xl border border-stone-200 p-5">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-sm font-bold uppercase tracking-wide text-emerald-900">
                           {dev.id === "D1" ? "2. Desenvolvimento 1 (D1)" : "3. Desenvolvimento 2 (D2)"}
                         </h3>
                         <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-900">
                           {dev.repertorio.nome}
                         </span>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {typeof dev.topicoFrasal.estabeleceCausa === "boolean" && (
+                          <BooleanPill
+                            label="Estabelece causa"
+                            value={dev.topicoFrasal.estabeleceCausa}
+                          />
+                        )}
+                        {typeof dev.topicoFrasal.argumentoRazoavel === "boolean" && (
+                          <BooleanPill
+                            label="Argumento razoável"
+                            value={dev.topicoFrasal.argumentoRazoavel}
+                          />
+                        )}
+                        <BooleanPill
+                          label="Repertório relacionado"
+                          value={dev.repertorio.relacionado}
+                        />
+                        <BooleanPill
+                          label="Repertório convence"
+                          value={dev.repertorio.convence}
+                        />
+                        {typeof dev.conclusaoParagrafo.conectivoInicialAdequado === "boolean" && (
+                          <BooleanPill
+                            label="Conectivo inicial"
+                            value={dev.conclusaoParagrafo.conectivoInicialAdequado}
+                          />
+                        )}
                       </div>
                       <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-stone-700">
                         <p>
@@ -381,19 +541,48 @@ export function AnalysisDashboard({
                             {dev.repertorio.sugestaoCriativa}
                           </span>
                         </div>
+                        <p>
+                          <strong className="text-stone-900">
+                            Fechamento e Conectivos ({dev.conclusaoParagrafo.conectivoInicial}):{" "}
+                          </strong>
+                          {dev.conclusaoParagrafo.analise}
+                        </p>
+                        {dev.conclusaoParagrafo.melhoriasFrasais && (
+                          <p className="rounded-lg bg-stone-50 p-2.5 text-stone-700">
+                            <strong className="text-stone-900">Melhoria nas frases: </strong>
+                            {dev.conclusaoParagrafo.melhoriasFrasais}
+                          </p>
+                        )}
                       </div>
                     </div>
                   ))}
 
                   {/* Conclusão & 5 Elementos */}
                   <div className="rounded-xl border border-stone-200 p-5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-sm font-bold uppercase tracking-wide text-emerald-900">
                         4. Conclusão — 5 Elementos (C5)
                       </h3>
                       <span className="rounded-full bg-emerald-900 px-2.5 py-0.5 text-xs font-bold text-white">
                         {presentCount}/5 completos
                       </span>
+                    </div>
+
+                    <div className="mt-3 space-y-2 text-xs leading-relaxed text-stone-700">
+                      <p>
+                        <strong className="text-stone-900">Tópico-frasal: </strong>
+                        {data.conclusao.topicoFrasal.analise}
+                      </p>
+                      {data.conclusao.topicoFrasal.deveReformular &&
+                        data.conclusao.topicoFrasal.sugestaoReformulacao && (
+                          <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-amber-950">
+                            <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                            <span>
+                              <strong>Sugestão de reformulação:</strong>{" "}
+                              {data.conclusao.topicoFrasal.sugestaoReformulacao}
+                            </span>
+                          </div>
+                        )}
                     </div>
 
                     <div className="mt-4 space-y-2.5">
@@ -405,6 +594,11 @@ export function AnalysisDashboard({
                           <div className="text-xs">
                             <span className="font-bold text-stone-900">{item.key}: </span>
                             <span className="text-stone-700">{item.data.textoExtraido}</span>
+                            {item.data.observacao && (
+                              <div className="mt-0.5 text-[11px] text-stone-500">
+                                {item.data.observacao}
+                              </div>
+                            )}
                           </div>
                           <div className="shrink-0">
                             <StatusBadge status={item.data.status} />
@@ -413,10 +607,38 @@ export function AnalysisDashboard({
                       ))}
                     </div>
 
-                    <p className="mt-3 text-xs text-stone-600">
-                      <strong className="text-stone-900">Fechamento: </strong>
-                      {data.conclusao.fechamento.analise}
-                    </p>
+                    {data.conclusao.coerenciaIntervencao && (
+                      <div className="mt-4 rounded-lg border border-stone-200 bg-stone-50 p-3 text-xs">
+                        <div className="flex flex-wrap gap-1.5">
+                          <BooleanPill
+                            label="Ordem das ações"
+                            value={data.conclusao.coerenciaIntervencao.ordemAcoesCoerente}
+                          />
+                          <BooleanPill
+                            label="Meio realista"
+                            value={data.conclusao.coerenciaIntervencao.meioRealista}
+                          />
+                          <BooleanPill
+                            label="Efeito convence"
+                            value={data.conclusao.coerenciaIntervencao.efeitoConvence}
+                          />
+                        </div>
+                        <p className="mt-2 text-stone-700">
+                          {data.conclusao.coerenciaIntervencao.analise}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-600">
+                      <BooleanPill
+                        label="Retomou introdução"
+                        value={data.conclusao.fechamento.retomouIntroducao}
+                      />
+                      <span>
+                        <strong className="text-stone-900">Fechamento: </strong>
+                        {data.conclusao.fechamento.analise}
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}
@@ -466,8 +688,18 @@ export function AnalysisDashboard({
                             </div>
                           </div>
                           <p className="mt-2.5 text-xs leading-relaxed text-stone-600">
+                            <strong className="text-stone-800">Por que errei: </strong>
                             {err.explicacaoPedagogica}
                           </p>
+                          {err.comoEvitar && (
+                            <div className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-950">
+                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                              <span>
+                                <strong>Como evitar: </strong>
+                                {err.comoEvitar}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

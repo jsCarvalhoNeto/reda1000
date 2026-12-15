@@ -19,11 +19,13 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { CameraCapture } from "@/components/CameraCapture";
+import { EvaluationMode } from "@/types/essay";
 
 export interface AnalyzePayload {
   file?: File | null;
   texto?: string;
   tema: string;
+  modoAvaliacao: EvaluationMode;
 }
 
 interface UploadPanelProps {
@@ -53,6 +55,7 @@ export function UploadPanel({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [essayText, setEssayText] = useState("");
   const [tema, setTema] = useState("");
+  const [modoAvaliacao, setModoAvaliacao] = useState<EvaluationMode>("nota_enem");
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
@@ -98,9 +101,9 @@ export function UploadPanel({
     e.preventDefault();
     if (!canSubmit) return;
     if (isFileOrCameraMode) {
-      await onAnalyze({ file: selectedFile, tema });
+      await onAnalyze({ file: selectedFile, tema, modoAvaliacao });
     } else {
-      await onAnalyze({ texto: essayText, tema });
+      await onAnalyze({ texto: essayText, tema, modoAvaliacao });
     }
   };
 
@@ -370,6 +373,45 @@ export function UploadPanel({
             placeholder="Ex.: Desafios para a valorização e acesso ao SUS (deixe vazio para detectar automaticamente)"
             className="w-full rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm text-stone-900 outline-none transition focus:border-emerald-700 focus:bg-white"
           />
+        </div>
+
+        {/* Modo de Avaliação */}
+        <div className="mt-5">
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-600">
+            Foco da Avaliação
+          </label>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setModoAvaliacao("nota_enem")}
+              className={`rounded-xl border p-3 text-left transition ${
+                modoAvaliacao === "nota_enem"
+                  ? "border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/30"
+                  : "border-stone-200 bg-stone-50/60 hover:border-stone-300"
+              }`}
+            >
+              <div className="text-xs font-bold text-stone-900">Nota ENEM (0–1000)</div>
+              <div className="mt-0.5 text-[11px] text-stone-600">
+                Calcula as 5 competências, nota final e análise estrutural completa.
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setModoAvaliacao("qualidade_textual")}
+              className={`rounded-xl border p-3 text-left transition ${
+                modoAvaliacao === "qualidade_textual"
+                  ? "border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/30"
+                  : "border-stone-200 bg-stone-50/60 hover:border-stone-300"
+              }`}
+            >
+              <div className="text-xs font-bold text-stone-900">
+                Diagnóstico Pedagógico (Sem Nota)
+              </div>
+              <div className="mt-0.5 text-[11px] text-stone-600">
+                Foco exclusivo na qualidade textual, argumentação e gramática preventiva.
+              </div>
+            </button>
+          </div>
         </div>
 
         {error && (

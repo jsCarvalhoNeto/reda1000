@@ -11,6 +11,7 @@ export function PrintableReport({ data, theme }: PrintableReportProps) {
   const accentBg = theme === "emerald" ? "bg-emerald-900" : "bg-stone-700";
   const accentBorder = theme === "emerald" ? "border-emerald-900" : "border-stone-700";
   const softBg = theme === "emerald" ? "bg-emerald-50/70" : "bg-amber-50/60";
+  const isPedagogicalOnly = data.modoAvaliacao === "qualidade_textual";
 
   return (
     <div className="print-only hidden bg-white p-8 text-stone-900">
@@ -25,8 +26,17 @@ export function PrintableReport({ data, theme }: PrintableReportProps) {
           </p>
         </div>
         <div className={`rounded-lg px-4 py-2 text-center text-white ${accentBg}`}>
-          <div className="text-2xl font-bold leading-none">{data.notaFinal}</div>
-          <div className="mt-1 text-[10px] uppercase tracking-widest">Nota Final</div>
+          {isPedagogicalOnly ? (
+            <>
+              <div className="text-sm font-bold leading-tight">Diagnóstico</div>
+              <div className="mt-0.5 text-[10px] uppercase tracking-widest">Sem Nota</div>
+            </>
+          ) : (
+            <>
+              <div className="text-2xl font-bold leading-none">{data.notaFinal}</div>
+              <div className="mt-1 text-[10px] uppercase tracking-widest">Nota Final</div>
+            </>
+          )}
         </div>
       </div>
 
@@ -158,7 +168,14 @@ export function PrintableReport({ data, theme }: PrintableReportProps) {
                 <td className="p-2">
                   <strong>{err.tipoErro}:</strong> &ldquo;{err.trechoOriginal}&rdquo;
                 </td>
-                <td className="p-2">{err.explicacaoPedagogica}</td>
+                <td className="p-2">
+                  <div>{err.explicacaoPedagogica}</div>
+                  {err.comoEvitar && (
+                    <div className="mt-1 italic text-stone-600">
+                      <strong>Como evitar:</strong> {err.comoEvitar}
+                    </div>
+                  )}
+                </td>
                 <td className="p-2 font-mono text-emerald-900">{err.correcaoSugerida}</td>
               </tr>
             ))}
@@ -175,7 +192,7 @@ export function PrintableReport({ data, theme }: PrintableReportProps) {
           <thead>
             <tr className={`${softBg} border-b border-stone-300`}>
               <th className="p-2 font-bold">Competência</th>
-              <th className="p-2 font-bold">Nota</th>
+              {!isPedagogicalOnly && <th className="p-2 font-bold">Nota</th>}
               <th className="p-2 font-bold">Justificativa Pedagógica</th>
             </tr>
           </thead>
@@ -185,7 +202,7 @@ export function PrintableReport({ data, theme }: PrintableReportProps) {
                 <td className="p-2 font-semibold">
                   {comp.id}: {comp.nome}
                 </td>
-                <td className="p-2 font-bold">{comp.nota}</td>
+                {!isPedagogicalOnly && <td className="p-2 font-bold">{comp.nota}</td>}
                 <td className="p-2">{comp.justificativa}</td>
               </tr>
             ))}
@@ -193,7 +210,9 @@ export function PrintableReport({ data, theme }: PrintableReportProps) {
         </table>
 
         <div className={`mt-4 border-l-4 p-3 text-xs ${accentBorder} ${softBg}`}>
-          <div className="font-bold">Nota Final Consolidada: {data.notaFinal} / 1000 Pontos</div>
+          {!isPedagogicalOnly && (
+            <div className="font-bold">Nota Final Consolidada: {data.notaFinal} / 1000 Pontos</div>
+          )}
           <p className="mt-1 italic">{data.avaliacaoGlobal.resumoConselheiro}</p>
         </div>
       </section>

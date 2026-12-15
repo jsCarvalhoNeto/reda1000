@@ -1,3 +1,5 @@
+export type EvaluationMode = "nota_enem" | "qualidade_textual";
+
 export interface ParagraphTranscription {
   paragrafo: number;
   papel: "Introdução" | "Desenvolvimento 1" | "Desenvolvimento 2" | "Conclusão";
@@ -25,6 +27,7 @@ export interface IntroductionAnalysis {
     progressaoOk: boolean;
     conectivosOk: boolean;
     conectivosUsados: string[];
+    conectivosSugeridos?: string[];
     melhoriaSintatica: string;
   };
 }
@@ -34,6 +37,8 @@ export interface DevelopmentAnalysis {
   paragrafo: number;
   topicoFrasal: {
     aprovado: boolean;
+    estabeleceCausa?: boolean;
+    argumentoRazoavel?: boolean;
     analise: string;
   };
   repertorio: {
@@ -46,8 +51,10 @@ export interface DevelopmentAnalysis {
   };
   conclusaoParagrafo: {
     conectivoInicial: string;
+    conectivoInicialAdequado?: boolean;
     conectivoFechamento: string;
     analise: string;
+    melhoriasFrasais?: string;
   };
 }
 
@@ -62,6 +69,8 @@ export interface InterventionElement {
 export interface ConclusionAnalysis {
   topicoFrasal: {
     aprovado: boolean;
+    deveReformular?: boolean;
+    sugestaoReformulacao?: string;
     analise: string;
   };
   elementosIntervencao: {
@@ -70,6 +79,12 @@ export interface ConclusionAnalysis {
     meioModo: InterventionElement;
     efeito: InterventionElement;
     detalhamento: InterventionElement;
+  };
+  coerenciaIntervencao?: {
+    ordemAcoesCoerente: boolean;
+    meioRealista: boolean;
+    efeitoConvence: boolean;
+    analise: string;
   };
   fechamento: {
     retomouIntroducao: boolean;
@@ -85,6 +100,7 @@ export interface GrammarError {
   tipoErro: string;
   trechoOriginal: string;
   explicacaoPedagogica: string;
+  comoEvitar?: string;
   correcaoSugerida: string;
 }
 
@@ -106,6 +122,7 @@ export interface HighlightAnnotation {
 export interface EssayAnalysisResult {
   tituloDocumento: string;
   temaIdentificado: string;
+  modoAvaliacao?: EvaluationMode;
   notaFinal: number;
   deltaEvolucao?: number | null;
   transcricao: ParagraphTranscription[];
@@ -117,6 +134,13 @@ export interface EssayAnalysisResult {
     oQueFalta: string;
     notaMatrizGramatical?: string;
     resumoConselheiro: string;
+    planejamentoGlobal?: {
+      progressaoEntreParagrafos: boolean;
+      textoConvence: boolean;
+      teseCoerente: boolean;
+      provasOrganizadas: boolean;
+      analise: string;
+    };
   };
   desviosGramaticais: GrammarError[];
   competencias: CompetencyScore[];

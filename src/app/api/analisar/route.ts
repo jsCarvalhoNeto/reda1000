@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ENEM_RESPONSE_SCHEMA, ENEM_SYSTEM_PROMPT } from "@/lib/enem-prompt";
-import { EssayAnalysisResult } from "@/types/essay";
+import { buildSystemPrompt, ENEM_RESPONSE_SCHEMA } from "@/lib/enem-prompt";
+import { EssayAnalysisResult, EvaluationMode } from "@/types/essay";
 import {
   createServerSupabaseClient,
   isSupabaseServerConfigured,
@@ -38,6 +38,9 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file");
     const texto = (formData.get("texto") as string | null)?.trim() || "";
     const tema = (formData.get("tema") as string | null)?.trim() || "";
+    const rawMode = (formData.get("modoAvaliacao") as string | null)?.trim();
+    const modoAvaliacao: EvaluationMode =
+      rawMode === "qualidade_textual" ? "qualidade_textual" : "nota_enem";
     const clientApiKey = (formData.get("apiKey") as string | null)?.trim() || "";
     const clientModel = (formData.get("model") as string | null)?.trim() || "";
     const { apiKey, model } = resolveServerAIConfig(clientApiKey, clientModel);
@@ -125,7 +128,7 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         system_instruction: {
-          parts: [{ text: ENEM_SYSTEM_PROMPT }],
+          parts: [{ text: buildSystemPrompt(modoAvaliacao) }],
         },
         contents: [
           {
@@ -163,9 +166,18 @@ export async function POST(request: NextRequest) {
     }
 
     const parsed = JSON.parse(rawText) as EssayAnalysisResult;
+    parsed.modoAvaliacao = modoAvaliacao;
 
     // Garante consistência matemática da nota final somando C1..C5
-    if (Array.isArray(parsed.competencias) && parsed.competencias.length === 5) {
+    if (modoAvaliacao === "qualidade_textual") {
+      parsed.notaFinal = 0;
+      if (Array.isArray(parsed.competencias)) {
+        parsed.competencias = parsed.competencias.map((comp) => ({
+          ...comp,
+          nota: 0,
+        }));
+      }
+    } else if (Array.isArray(parsed.competencias) && parsed.competencias.length === 5) {
       parsed.notaFinal = parsed.competencias.reduce(
         (acc, comp) => acc + (Number(comp.nota) || 0),
         0

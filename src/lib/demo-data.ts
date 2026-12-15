@@ -60,6 +60,7 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         progressaoOk: true,
         conectivosOk: true,
         conectivosUsados: ["Entretanto", "Nessa perspectiva"],
+        conectivosSugeridos: ["Sob essa ótica", "Desse modo", "Nesse viés"],
         melhoriaSintatica:
           'A expressão "vulneráveis ao ambiente" ficou vaga no contexto (melhor: "vulneráveis à desinformação e ao contágio").',
       },
@@ -70,6 +71,8 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         paragrafo: 2,
         topicoFrasal: {
           aprovado: true,
+          estabeleceCausa: true,
+          argumentoRazoavel: true,
           analise:
             "Apresenta a escassez do ensino sobre saúde como causa da falta de uso preventivo do SUS. É um argumento bastante razoável.",
         },
@@ -85,9 +88,12 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         },
         conclusaoParagrafo: {
           conectivoInicial: "Diante desse cenário",
+          conectivoInicialAdequado: true,
           conectivoFechamento: "—",
           analise:
             'Fecha confirmando a necessidade de educação preventiva. O conectivo inicial "Diante desse cenário" faz boa transição.',
+          melhoriasFrasais:
+            'Evite repetir "proliferação" e "prevenir" na mesma abertura; substitua "implementação de informação" por "democratização de informações".',
         },
       },
       {
@@ -95,6 +101,8 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         paragrafo: 3,
         topicoFrasal: {
           aprovado: true,
+          estabeleceCausa: true,
+          argumentoRazoavel: true,
           analise:
             "Argumenta que a falta de investimento em políticas públicas gera barreiras socioeconômicas no atendimento. Argumento consistente.",
         },
@@ -110,17 +118,23 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         },
         conclusaoParagrafo: {
           conectivoInicial: "Ademais",
+          conectivoInicialAdequado: true,
           conectivoFechamento: "Nesse contexto",
           analise:
             'Encerrado com "Nesse contexto". Conectivo inicial "Ademais" conecta adequadamente com o D1.',
+          melhoriasFrasais:
+            'Condense a enumeração de problemas da música ("filas extensas, baixos salários e privilégios") para dar mais foco à tese do subfinanciamento.',
         },
       },
     ],
     conclusao: {
       topicoFrasal: {
         aprovado: true,
+        deveReformular: true,
+        sugestaoReformulacao:
+          '"Portanto, urge combater a desinformação em saúde e o subfinanciamento público para garantir o acesso pleno ao SUS."',
         analise:
-          "Inicia diretamente com a proposta, retomando indiretamente as causas do D1 e D2.",
+          "Inicia diretamente com a proposta, retomando apenas indiretamente as causas do D1 e D2.",
       },
       elementosIntervencao: {
         agente: {
@@ -152,6 +166,13 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
           observacao: "Detalhou os meios, mas faltou articulação explícita com a introdução.",
         },
       },
+      coerenciaIntervencao: {
+        ordemAcoesCoerente: true,
+        meioRealista: true,
+        efeitoConvence: true,
+        analise:
+          "A ordem das ações é lógica (educação comunitária + investimento público) e os meios são exequíveis dentro da realidade do SUS.",
+      },
       fechamento: {
         retomouIntroducao: false,
         analise:
@@ -167,6 +188,14 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         "Desvios pontuais de regência, redundância lexical e imprecisão vocabular mantêm a C1 em 160 pontos.",
       resumoConselheiro:
         'O texto evoluiu bastante em repertório e estrutura argumentativa (+80 pontos). Para atingir a nota 900+, busque variar sinônimos para evitar a repetição de palavras como "saúde" e "proliferação", e retome o gancho histórico/contextual da introdução na última frase da proposta de intervenção.',
+      planejamentoGlobal: {
+        progressaoEntreParagrafos: true,
+        textoConvence: true,
+        teseCoerente: true,
+        provasOrganizadas: true,
+        analise:
+          "O projeto de texto é consistente: os dois eixos anunciados na introdução são desenvolvidos em D1 e D2 na mesma ordem e respondidos na conclusão.",
+      },
     },
     desviosGramaticais: [
       {
@@ -178,6 +207,8 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         trechoOriginal: "vulneráveis ao ambiente",
         explicacaoPedagogica:
           "Sentido vago e impreciso. Faltou especificar a que tipo de ambiente ou risco estavam vulneráveis.",
+        comoEvitar:
+          'Sempre que usar adjetivos como "vulnerável", "exposto" ou "sujeito", pergunte-se "a quê?" para completar a regência com um termo específico.',
         correcaoSugerida: "vulneráveis ao contágio e à desinformação.",
       },
       {
@@ -189,6 +220,8 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
         trechoOriginal: "prevenir a proliferação",
         explicacaoPedagogica:
           'Repetição da palavra "proliferação" no mesmo parágrafo (linhas 2 e 6). Substitua por sinônimos como "disseminação" ou "propagação".',
+        comoEvitar:
+          "Ao revisar cada parágrafo, circule substantivos abstratos repetidos em linhas próximas e troque por sinônimos do mesmo campo semântico.",
         correcaoSugerida: "prevenir a disseminação de doenças.",
       },
       {
@@ -483,6 +516,13 @@ export const DEMO_ESSAYS: Record<string, EssayAnalysisResult> = {
           textoExtraido: "palestras, debates e rodas de conversa liderados por profissionais da saúde",
           observacao: "As especificações do modo atuam como detalhamento completo.",
         },
+      },
+      coerenciaIntervencao: {
+        ordemAcoesCoerente: true,
+        meioRealista: true,
+        efeitoConvence: true,
+        analise:
+          "A ordem das ações é lógica (educação comunitária + investimento público) e os meios são exequíveis dentro da realidade do SUS.",
       },
       fechamento: {
         retomouIntroducao: true,

@@ -101,7 +101,7 @@ function HomeContent() {
     router.refresh();
   };
 
-  const handleAnalyze = async ({ file, texto, tema }: AnalyzePayload) => {
+  const handleAnalyze = async ({ file, texto, tema, modoAvaliacao }: AnalyzePayload) => {
     if (!userEmail) {
       setError("Faça login para realizar a análise da redação.");
       return;
@@ -117,6 +117,7 @@ function HomeContent() {
       if (file) formData.append("file", file);
       if (texto?.trim()) formData.append("texto", texto.trim());
       if (tema.trim()) formData.append("tema", tema.trim());
+      formData.append("modoAvaliacao", modoAvaliacao);
       if (currentSettings.apiKey.trim()) {
         formData.append("apiKey", currentSettings.apiKey.trim());
       }
